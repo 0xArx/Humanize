@@ -21,7 +21,7 @@
               a private git repo  ->  loaded on any machine
 ```
 
-Nothing here is a server you deploy. The dashboard is a small standard-library HTTP server on the loopback interface, started in the background by `humanize.py init`.
+The core workflow runs on one machine. For fleet directories, a separate [card renderer](card-service.md) accepts only selected public fields. The dashboard is a small standard-library HTTP server on the loopback interface, started in the background by `humanize.py init`.
 
 ## The data folder
 

@@ -121,6 +121,22 @@ python3 humanize.py get|set|log|requests|done|chat ...             for the agent
 
 `humanize.py --help` explains each one.
 
+## Private agent directory exports
+
+A team that manages several agents can generate their QR business cards and vCards in
+a private network. The optional [card service](docs/card-service.md) reuses the local
+renderer. The desktop dashboard, identity files and keystore stay on the owner's machine.
+
+```bash
+make dev          # Docker Compose on 127.0.0.1:18080
+make smoke-test   # render a sample PDF and contact, verify authentication
+make stop
+```
+
+The [Helm chart](helm/cards) adds a private Kubernetes Service, probes, NetworkPolicy,
+a disruption budget and optional CPU autoscaling. The [integration workflow](.github/workflows/cards.yml)
+exercises a pod replacement, rolling update, rollback and in-cluster DNS on kind.
+
 ## Load it anywhere
 
 ```bash
