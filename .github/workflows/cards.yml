@@ -1,0 +1,45 @@
+name: Private card service
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4 # v4
+        with:
+          version: v3.22.2
+      - name: Install verified Linux tooling
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz
+          echo '9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883  kubeconform-linux-amd64.tar.gz' | sha256sum -c -
+          tar xzf kubeconform-linux-amd64.tar.gz kubeconform
+          curl -fsSL https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-linux-amd64 -o kind
+          echo 'aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d  kind' | sha256sum -c -
+          chmod +x kind
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Render and validate all three environments
+        run: make validate
+      - name: Build, run and test local containers
+        run: make dev smoke-test stop
+      - name: Exercise recovery, rolling update, rollback, service routing and rendering
+        run: make cluster-up deploy-local test-cluster
+      - name: Remove disposable resources
+        if: always()
+        run: |
+          make stop
+          make cluster-down
+      - name: Block fixable high and critical vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: humanize-cards:dev
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'

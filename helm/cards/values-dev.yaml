@@ -1,0 +1,3 @@
+# Local images enter the cluster through kind load.
+image:
+  pullPolicy: Never

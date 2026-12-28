@@ -1,0 +1,27 @@
+image:
+  repository: humanize-cards
+  tag: dev
+  digest: ""
+  pullPolicy: IfNotPresent
+  pullSecrets: []
+requireDigest: false
+tokenSecret: humanize-card-token
+replicas: 1
+resources:
+  requests:
+    cpu: 150m
+    memory: 96Mi
+  limits:
+    cpu: "1"
+    memory: 384Mi
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPU: 65
+disruptionBudget: false
+networkPolicy:
+  enabled: true
+  # Keys refer to pod labels in this release's namespace.
+  clientLabels:
+    humanize.io/card-client: "true"
