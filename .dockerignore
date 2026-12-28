@@ -1,0 +1,9 @@
+**
+!docker/cards.txt
+!scripts/card_service.py
+!scripts/card.py
+!scripts/vcard.py
+!scripts/avatar.py
+!scripts/qr.py
+!scripts/fonts/ttf/*.ttf
+!scripts/fonts/LICENSE.md
