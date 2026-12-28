@@ -166,3 +166,30 @@ sum by (format) (rate(humanize_card_duration_seconds_total[5m]))
 | 429 persists | Check HPA targets and CPU requests with `kubectl describe hpa cards` and `kubectl top pods`. Review client retry rate. |
 | 500 on PDFs only | Check image digest, font bundle and memory limits. Run the local smoke test with synthetic inputs. |
 | Client timeout | Check the caller namespace, pod label, Service endpoints and policy enforcement. Port-forward alone cannot verify a policy. |
+
+## Local verification record
+
+On 2026-12-28, an arm64 workstation built the container, exercised Docker Compose
+and ran the recovery drill above. All three charts rendered and passed strict
+schema checks (4, 5 and 6 objects respectively). The kind drill restored service
+after a pod deletion, verified the CPU request before and after rollback, and
+served both file formats. A five-second run through port-forward received 979
+vCards, 17 PDFs and five deliberate PDF throttles. Workload, hardware and the
+single forwarded endpoint limit what this says about throughput.
+
+For a separate scale-up check, use a disposable kind cluster with a healthy
+Metrics Server. In one terminal run the upgrade, then start the port-forward.
+
+```sh
+helm --kube-context kind-humanize -n humanize upgrade cards helm/cards \
+  -f helm/cards/values-dev.yaml --atomic \
+  --set autoscaling.enabled=true,autoscaling.minReplicas=1,autoscaling.maxReplicas=2,autoscaling.targetCPU=40
+make port-forward
+```
+
+In a second terminal run `make load-test SECONDS_TO_RUN=58`. Watch in a third
+with `kubectl --context kind-humanize -n humanize get hpa -w` or query
+the resources separately. On the test machine the HPA increased replicas
+from one to two, both Ready, as CPU crossed 40% of the request. A port-forward
+pins to one pod, so this checks the scaling decision only. Scale-down, CNI
+isolation, cloud installation and production operation were not verified.
